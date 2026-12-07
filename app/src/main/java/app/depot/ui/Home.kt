@@ -132,6 +132,8 @@ fun HomeScreen(vm: MainViewModel) {
                     val installed = list.filter { it.status == Status.UP_TO_DATE || it.status == Status.NEWER }
                     val others = list.filter { it.status == Status.NOT_INSTALLED }
                     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+                        // Dépôt est remplacé par DomoTech (l'appli Entrepôt, qui a maintenant un onglet « Apps »)
+                        item(key = "domotech") { DomoTechCard(vm, list.firstOrNull { it.app.packageName == "app.entrepot" }) }
                         error?.let { e -> item(key = "error") { Banner(Icons.Rounded.CloudOff, e, "Réessayer", vm::refreshByHand) } }
                         if (!canInstall) item(key = "perm") {
                             Banner(Icons.Rounded.Warning, "Pour installer et mettre à jour, Android doit autoriser Dépôt à installer des applis.",
@@ -164,6 +166,29 @@ fun HomeScreen(vm: MainViewModel) {
     }
     val sel = rows?.firstOrNull { it.app.repo == detail }
     if (sel != null) DetailSheet(vm, sel) { detail = null }
+}
+
+/** « Dépôt devient DomoTech » : installer DomoTech (ou mettre Entrepôt à jour), puis désinstaller Dépôt. */
+@Composable
+private fun DomoTechCard(vm: MainViewModel, row: Row?) {
+    val c = MaterialTheme.colorScheme
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp))
+        .background(c.primaryContainer).padding(16.dp)) {
+        Text("Dépôt devient DomoTech", fontWeight = FontWeight.SemiBold, fontSize = 18.sp, color = c.onPrimaryContainer)
+        Text(when (row?.status) {
+            Status.UP_TO_DATE, Status.NEWER -> "DomoTech est installé : tu y retrouves cette liste d'applis dans l'onglet « Apps ». Tu peux maintenant désinstaller Dépôt."
+            Status.UPDATE -> "L'appli Entrepôt devient DomoTech : elle reprend Dépôt dans un onglet « Apps », avec les envois et les statistiques. Mets-la à jour, puis désinstalle Dépôt."
+            else -> "DomoTech réunit Dépôt et Entrepôt : les applis, les envois vers l'ordinateur et les statistiques. Installe-le, puis désinstalle Dépôt."
+        }, fontSize = 14.sp, color = c.onPrimaryContainer, modifier = Modifier.padding(top = 4.dp))
+        Spacer(Modifier.height(10.dp))
+        when {
+            row == null -> Text("Vérification…", fontSize = 13.sp, color = c.onPrimaryContainer)
+            row.task != null -> TaskLine(vm, row)
+            row.status == Status.UP_TO_DATE || row.status == Status.NEWER -> Button(onClick = { vm.uninstallSelf() }) { Text("Désinstaller Dépôt") }
+            row.status == Status.UPDATE -> Button(onClick = { vm.install(listOf(row)) }) { Text("Mettre à jour vers DomoTech") }
+            else -> Button(onClick = { vm.install(listOf(row)) }) { Text("Installer DomoTech") }
+        }
+    }
 }
 
 @Composable

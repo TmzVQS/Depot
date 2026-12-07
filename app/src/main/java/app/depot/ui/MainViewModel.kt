@@ -106,6 +106,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         app.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
+    /** Dépôt lui-même (remplacé par DomoTech). */
+    fun uninstallSelf() {
+        @Suppress("DEPRECATION")
+        app.startActivity(Intent(Intent.ACTION_UNINSTALL_PACKAGE, Uri.parse("package:${app.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
     fun uninstall(row: Row) {
         val pkg = row.app.packageName ?: return
         @Suppress("DEPRECATION")

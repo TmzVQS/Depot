@@ -1,5 +1,9 @@
 # Dépôt
 
+> **Dépôt est remplacé par [DomoTech](https://github.com/TmzVQS/DomoTech)**, qui reprend cette liste d'applis dans son
+> onglet **Apps**, avec en plus les envois de sauvegardes et de photos vers l'ordinateur et les statistiques. La
+> dernière version de Dépôt propose d'installer DomoTech ; une fois installé, tu peux désinstaller Dépôt.
+
 Les applis Android de [TmzVQS](https://github.com/TmzVQS), installées et tenues à jour depuis leurs versions publiées sur GitHub. Sans compte, sans publicité, sans pistage.
 
 <p>
