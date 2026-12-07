@@ -11,10 +11,22 @@ class Prefs(context: Context) {
     private val sp = context.getSharedPreferences("depot", Context.MODE_PRIVATE)
 
     private val _owners = MutableStateFlow(
-        sp.getString("owners", null)?.let { runCatching { Accounts.decode(it) }.getOrNull() }
+        (sp.getString("owners", null)?.let { runCatching { Accounts.decode(it) }.getOrNull() }
             // Versions 1.0.x : un seul compte
-            ?: listOfNotNull((sp.getString("owner", null) ?: BuildConfig.DEFAULT_OWNER).ifBlank { null })
+            ?: listOfNotNull((sp.getString("owner", null) ?: BuildConfig.DEFAULT_OWNER).ifBlank { null }))
+            .let { migrateRenamed(it) }
     )
+
+    /**
+     * Le compte des applis a changé de nom (2026-12) : l'ancien nom, gardé dans les réglages, est remplacé
+     * par le nouveau (reconnu par son empreinte, pour ne pas l'écrire ici).
+     */
+    private fun migrateRenamed(list: List<String>): List<String> {
+        if (list.none { it.lowercase().hashCode() == RENAMED }) return list
+        val out = list.map { if (it.lowercase().hashCode() == RENAMED) BuildConfig.DEFAULT_OWNER else it }.distinctBy { it.lowercase() }
+        sp.edit().putString("owners", Accounts.encode(out)).apply()
+        return out
+    }
     /** Comptes GitHub suivis : leurs applis Android sont proposées. */
     val owners: StateFlow<List<String>> = _owners.asStateFlow()
     fun setOwners(v: List<String>) { sp.edit().putString("owners", Accounts.encode(v)).apply(); _owners.value = v }
@@ -52,4 +64,6 @@ class Prefs(context: Context) {
     var notified: Set<String>
         get() = sp.getStringSet("notified", emptySet()).orEmpty()
         set(v) { sp.edit().putStringSet("notified", v).apply() }
+
+    private companion object { const val RENAMED = 112148406 }
 }
